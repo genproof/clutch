@@ -316,11 +316,31 @@ Section svt_pw.
   Qed.
 
   (* TODO move *)
-  Lemma AT_NF_safe num den T :
+  (* Unary WP rule for the untaped Laplace: primitive_laws.v only provides the
+     tape rules (wp_laplace_tape, wp_laplace_tape_empty,
+     wp_laplace_tape_wrong_bound) and the spec-side wp_laplace_r. *)
+  Lemma wp_laplace_no_tape (num den mean : Z) E s :
+    {{{ True }}} Laplace #num #den #mean #() @ s; E {{{ (z : Z), RET #(LitInt z); True }}}.
+  Proof.
+    iIntros (Phi) "_ HPhi".
+    iApply wp_lift_atomic_head_step; [done|].
+    iIntros (sigma1) "Hs !#".
+    solve_red.
+    iIntros "!>" (e2 sigma2 Hs).
+    inv_head_step.
+    all: iFrame.
+    all: iModIntro.
+    all: by iApply "HPhi".
+  Qed.
+
+  (* TODO move *)
+  Lemma AT_NF_safe (num den T : Z) :
     ⊢ WP (above_threshold #num #den #T) {{ v, ⌜True⌝ }}.
   Proof.
-    rewrite /above_threshold.
-  Admitted.
+    rewrite /above_threshold. wp_pures.
+    wp_apply wp_laplace_no_tape => //.
+    iIntros (z) "_". wp_pures. done.
+  Qed.
 
   (* TODO move *)
   (* Pointwise equality spec for oSVT based on pweq oAT. *)
