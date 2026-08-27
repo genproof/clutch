@@ -68,10 +68,10 @@ Section measurability_lemmas.
   Lemma measurable_map_ext (m1 m2 : measurable_map T1 T2) (H : forall t : T1, m1 t = m2 t) : m1 = m2.
   Proof.
     apply functional_extensionality in H.
-    (* move: m1 m2 H => [x [[y] [+ [[+]]] +]]. *)
-    move: m1 m2 H => [x [[+]]] [y [[+]]] /= Hxy.
-    intros w v.
-  Admitted.
+    move: m1 m2 H => [x [[Hx]]] [y [[Hy]]] /= xy.
+    rewrite -{}xy in Hy *.
+    by rewrite (Prop_irrelevance Hx Hy).
+  Qed.
 
   (* Lemma measurability_image : forall S1 : set T1, forall S2 : set T2,
     d1.-measurable S1 -> d2.-measurable S2 ->  *)
@@ -190,36 +190,12 @@ Section giry_lemmas.
   Lemma base_eval_measurable {d1} {T1 : measurableType d1} (S : set T1) (HS : measurable S):
     measurable_fun [set: giryM T1] ((SubProbability.sort (R:=R))^~ S).
   Proof.
-    (* Breaks w/ new mathcomp-analysis *)
-  Admitted.
-  (*
-    eapply (@measurability _ _ _ _ _ _ 'measurable).
-    { rewrite /measurable/=.
-      symmetry.
-      rewrite smallest_id.
-      - done.
-      - constructor.
-        - by apply emeasurable0.
-        - intros ??.
-          rewrite setTD.
-          by apply emeasurableC.
-        - by apply bigcupT_emeasurable.
-    }
-    rewrite /measurable/=.
-    rewrite {2}/giry_subbase/=.
-    apply  (@subset_trans _ (giry_subbase (T:=T1))); last by apply sub_gen_smallest.
-    rewrite /subset/=.
-    intros X.
-    rewrite /preimage_class/=.
-    intros [Y HY <-].
-    rewrite {1}/giry_subbase/=.
-    exists S, HS.
-    rewrite /preimage_class_of_measures/preimage_class/=.
-    exists Y.
-    - done.
-    - by rewrite setTI.
+    apply: (@measurability _ _ _ (\bar R) _ _ 'measurable).
+    { by rewrite smallest_id //; exact: sigma_algebra_measurable. }
+    apply: (@subset_trans _ (@giry_subbase R _ T1)); last by apply: sub_gen_smallest.
+    move=> X [Y HY <-].
+    by exists S, HS; exists Y.
   Qed.
-   *)
 
 End giry_lemmas.
 
