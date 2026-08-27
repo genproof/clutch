@@ -35,19 +35,37 @@ Section unif_fin_space.
     :=  if `[< finite_set X >] then ((#|` fset_set X |)%:R / (S m)%:R)%:E else +oo.
 
   Lemma unifM0 : giryM_unif_def set0 = 0.
-  Proof. Admitted.
+  Proof.
+    rewrite /giryM_unif_def fset_set0 cardfs0 GRing.Theory.mul0r.
+    by case: asboolP => // /(_ (finite_set0 _)).
+  Qed.
 
   Lemma unifM_ge0 (A : set <<discr 'I_(S m)>>) : 0 <= giryM_unif_def A.
-  Proof. Admitted.
+  Proof.
+    by rewrite /giryM_unif_def; case: ifP => _ //=; rewrite lee_fin divr_ge0 ?ler0n.
+  Qed.
 
   Lemma unifM_sigma_additive : semi_sigma_additive giryM_unif_def.
-  Proof. Admitted.
+  Proof.
+    have Hk : (0 <= ((S m)%:R : R)^-1)%R.
+      by rewrite Num.Theory.invr_ge0 Num.Theory.ler0n.
+    have -> : giryM_unif_def = mscale (NngNum Hk) (@counting <<discr 'I_(S m)>> R).
+      apply/funext => X.
+      by rewrite /giryM_unif_def /mscale /= /counting (asboolT (finite_finset))
+                 -EFinM GRing.Theory.mulrC.
+    exact: measure_semi_sigma_additive.
+  Qed.
 
   HB.instance Definition _ :=
     isMeasure.Build _ _ _ giryM_unif_def unifM0 unifM_ge0 unifM_sigma_additive.
 
   Lemma unifM_T : giryM_unif_def setT <= 1%E.
-  Proof. Admitted.
+  Proof.
+    rewrite /giryM_unif_def (asboolT (finite_finset)).
+    have -> : #|` fset_set [set: <<discr 'I_(S m)>>]| = S m.
+      by apply: card_fset_set; apply: card_esym; apply: card_II.
+    by rewrite GRing.Theory.divff ?pnatr_eq0.
+  Qed.
 
   HB.instance Definition _ := Measure_isSubProbability.Build _ _ _ giryM_unif_def unifM_T.
 
